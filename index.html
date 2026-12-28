@@ -255,7 +255,10 @@ const NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319];
 const note = x => tone(0, .38, [NOTES[Math.min(7, Math.max(0, Math.floor(x / innerWidth * 8)))]], { type: 'triangle', g: .3 });
 
 let voices = [], sayTimer = 0;
-const loadVoices = () => { try { voices = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)); } catch {} };
+/* 기기에 있는 한국어 음성 가운데 사람 목소리에 가까운 것을 앞에 둔다 */
+const rank = v => /natural|neural|online/i.test(v.name) ? 5 : /premium|enhanced|프리미엄|고품질|향상/i.test(v.name + v.voiceURI) ? 4 : /google/i.test(v.name) ? 3 : /yuna|유나|sora|소라/i.test(v.name) ? 2 :
+  /eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|에디|플로|할머니|할아버지|리드|로코|샌디|셸리/i.test(v.name) ? 0 : 1;
+const loadVoices = () => { try { voices = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)).sort((a, b) => rank(b) - rank(a)); } catch {} };
 if ('speechSynthesis' in window) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch {} }
 function say(text, wait) {
   clearTimeout(sayTimer);
@@ -266,7 +269,7 @@ function say(text, wait) {
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.voice = voices[0]; u.lang = 'ko-KR'; u.rate = .85; u.pitch = 1.25; u.volume = .9;
+      u.voice = voices[0]; u.lang = 'ko-KR'; u.rate = .9; u.pitch = 1.05; u.volume = .9;
       speechSynthesis.speak(u);
     } catch {}
   }, wait);
@@ -338,13 +341,13 @@ function wiggle(s) {
 }
 function meet(s) {
   const a = ANIMALS[s.key];
-  if (s.open) { hop(s); CALLS[s.key](); say(`${a.n}! ${a.say}!`, 900); return; }
+  if (s.open) { hop(s); CALLS[s.key](); say(`${a.n}${a.n === '곰' ? '이다' : '다'}! ${a.say}!`, 900); return; }
   if (turning) return;
   s.open = true; lastFound = performance.now();
   /* 꼼지락거리는 중이면 멈춰야 바로 튀어나온다 */
   s.el.querySelectorAll('.pop,.cover').forEach(n => n.getAnimations().forEach(a => a.cancel()));
   s.el.classList.add('open');
-  CALLS[s.key](); say(`${a.n}! ${a.say}!`, 900);
+  CALLS[s.key](); say(`${a.n}${a.n === '곰' ? '이다' : '다'}! ${a.say}!`, 900);
   if (spots.every(o => o.open)) { turning = true; setTimeout(party, 1500); }
 }
 function party() {
@@ -467,7 +470,7 @@ document.addEventListener('fullscreenchange', paint);
 $('back').onclick = closePanel;
 
 /* ---------- 시작 ---------- */
-$('stars').innerHTML = Array.from({ length: 34 }, (_, i) => `<path d="M${(i * 61.8 + 5) % 100} ${(i * i * 7.3 + 3) % 52}h0" stroke="#fff3c4" stroke-width="${4 + i % 3 * 2}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('');
+$('stars').innerHTML = Array.from({ length: 34 }, (_, i) => `<path d="M${(i * 61.8 + 5) % 100} ${(i * i * 7.3 + 3) % 52}h.01" stroke="#fff3c4" stroke-width="${4 + i % 3 * 2}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('');
 const start = d => {
   const t = document.documentElement.dataset.theme, dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
   scene = Number.isInteger(d && d.scene) ? d.scene % 3 : dark ? 2 : 0;
