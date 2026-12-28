@@ -85,7 +85,21 @@ body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Goth
 #card #back{background:#c93f2d;color:#fff;justify-content:center}
 @media(max-height:430px){#panel{padding:8px}#card{padding:14px 18px;gap:7px}#card button{min-height:46px}}
 #rec{width:min(380px,100%);background:var(--cream);border-radius:28px;padding:20px;display:grid;gap:12px}
-#card[hidden],#rec[hidden]{display:none}
+#card[hidden],#rec[hidden],#intro[hidden],#tip[hidden]{display:none}
+#intro{width:min(400px,100%);background:var(--cream);border-radius:28px;padding:22px;display:grid;gap:14px}
+#intro h1{font-size:30px;font-weight:400;line-height:1.1;margin:0;text-align:center}
+#intro p{margin:0;font-size:16px;line-height:1.45}
+#intro button{font:inherit;color:inherit;border:0;border-radius:16px;background:#ffe3a1;min-height:50px;padding:8px 14px;cursor:pointer}
+#intro button:focus-visible{outline:4px solid #2c7fb8;outline-offset:2px}
+#zones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#intro #zones button{display:grid;justify-items:center;gap:2px;padding:8px 4px;border:4px solid transparent}
+#intro #zones [aria-pressed=true]{border-color:#c93f2d;background:#ffd27a}
+#zones span{display:flex;justify-content:center;height:56px}
+#zones svg{height:56px;width:56px}
+#zones .two svg{width:46px;margin:0 -5px}
+#intro #go{background:#c93f2d;color:#fff;font-size:28px;min-height:68px}
+#tip{background:#ffefc4;border-radius:18px;padding:14px;display:grid;gap:10px}
+@media(max-height:430px) and (min-width:600px){#intro{width:min(740px,100%);grid-template-columns:1fr 1fr;padding:16px 20px;gap:10px 18px}#intro h1{grid-column:1/3;font-size:26px}#tip{grid-column:2;grid-row:2/4}#zones span,#zones svg{height:48px}}
 #rec h2{font-size:26px;font-weight:400;line-height:1.1;margin:0}
 #rec p{margin:0;font-size:16px}
 #rec #msg{min-height:1.4em;color:#a32c1c;position:sticky;top:-16px;padding-block:6px;background:var(--cream);z-index:1}
@@ -130,10 +144,10 @@ body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Goth
     <path class="h2" d="M0 24C20 14 34 18 52 23S84 24 100 16V62H0z"/>
     <path class="h3" d="M0 44C24 34 52 46 72 42S92 36 100 38V62H0z"/>
   </svg>
-  <svg class="deco farm" viewBox="0 0 160 130" aria-hidden="true"><path d="M112 36q0-22 16-22t16 22v84h-32z" fill="#e9e4da"/><path d="M130 14q14 2 14 22v84h-12z" fill="#c9c1b4"/><path d="M108 38q0-28 20-28t20 28z" fill="#9aa7b5"/><path d="M12 62L62 22l50 40v60H12z" fill="#d8483a"/><path d="M84 40l28 22v60H84z" fill="#b8362c"/><path d="M4 66L62 18l58 48" fill="none" stroke="#fff3e0" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><rect x="40" y="78" width="44" height="44" fill="#8e2a22"/><path d="M42 80l40 40M82 80l-40 40M41 79h42v42H41z" fill="none" stroke="#fff3e0" stroke-width="5"/><circle cx="62" cy="54" r="10" fill="#8e2a22" stroke="#fff3e0" stroke-width="5"/></svg>
-  <svg class="deco farm fence" viewBox="0 0 170 44" aria-hidden="true"><path d="M0 16h170M0 32h170" stroke="#e7d9c0" stroke-width="7"/><path d="M12 44V8l6-6 6 6v36zM52 44V8l6-6 6 6v36zM92 44V8l6-6 6 6v36zM132 44V8l6-6 6 6v36z" fill="#fff6e4"/></svg>
-  <svg class="deco wild" viewBox="0 0 170 130" aria-hidden="true"><path d="M80 126c6-30 4-46-14-70l8-4c10 12 14 20 17 30 5-14 14-26 30-36l6 6c-20 16-28 38-27 74z" fill="#6b3f2a"/><path d="M6 56C2 40 26 30 44 32 56 16 92 10 108 22c24-6 52 6 56 22 2 12-16 14-30 12-20 6-44 4-56-2-20 8-62 14-72 2z" fill="#5f8f3a"/><path d="M6 56c14 4 44 0 70-10 22 8 56 8 88-4 4 14-14 16-30 14-20 6-44 4-56-2-20 8-62 14-72 2z" fill="#46712d"/></svg>
-  <svg class="deco wild tree2" viewBox="0 0 170 130" aria-hidden="true"><path d="M80 126c6-30 4-46-14-70l8-4c10 12 14 20 17 30 5-14 14-26 30-36l6 6c-20 16-28 38-27 74z" fill="#7b4c34"/><path d="M6 56C2 40 26 30 44 32 56 16 92 10 108 22c24-6 52 6 56 22 2 12-16 14-30 12-20 6-44 4-56-2-20 8-62 14-72 2z" fill="#739f48"/></svg>
+  <svg class="deco farm" data-base="12 144 122" viewBox="0 0 160 130" aria-hidden="true"><path d="M112 36q0-22 16-22t16 22v84h-32z" fill="#e9e4da"/><path d="M130 14q14 2 14 22v84h-12z" fill="#c9c1b4"/><path d="M108 38q0-28 20-28t20 28z" fill="#9aa7b5"/><path d="M12 62L62 22l50 40v60H12z" fill="#d8483a"/><path d="M84 40l28 22v60H84z" fill="#b8362c"/><path d="M4 66L62 18l58 48" fill="none" stroke="#fff3e0" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><rect x="40" y="78" width="44" height="44" fill="#8e2a22"/><path d="M42 80l40 40M82 80l-40 40M41 79h42v42H41z" fill="none" stroke="#fff3e0" stroke-width="5"/><circle cx="62" cy="54" r="10" fill="#8e2a22" stroke="#fff3e0" stroke-width="5"/></svg>
+  <svg class="deco farm fence" data-base="12 144 42" viewBox="0 0 170 44" aria-hidden="true"><path d="M0 16h170M0 32h170" stroke="#e7d9c0" stroke-width="7"/><path d="M12 44V8l6-6 6 6v36zM52 44V8l6-6 6 6v36zM92 44V8l6-6 6 6v36zM132 44V8l6-6 6 6v36z" fill="#fff6e4"/></svg>
+  <svg class="deco wild" data-base="80 107 124" viewBox="0 0 170 130" aria-hidden="true"><path d="M80 126c6-30 4-46-14-70l8-4c10 12 14 20 17 30 5-14 14-26 30-36l6 6c-20 16-28 38-27 74z" fill="#6b3f2a"/><path d="M6 56C2 40 26 30 44 32 56 16 92 10 108 22c24-6 52 6 56 22 2 12-16 14-30 12-20 6-44 4-56-2-20 8-62 14-72 2z" fill="#5f8f3a"/><path d="M6 56c14 4 44 0 70-10 22 8 56 8 88-4 4 14-14 16-30 14-20 6-44 4-56-2-20 8-62 14-72 2z" fill="#46712d"/></svg>
+  <svg class="deco wild tree2" data-base="80 107 124" viewBox="0 0 170 130" aria-hidden="true"><path d="M80 126c6-30 4-46-14-70l8-4c10 12 14 20 17 30 5-14 14-26 30-36l6 6c-20 16-28 38-27 74z" fill="#7b4c34"/><path d="M6 56C2 40 26 30 44 32 56 16 92 10 108 22c24-6 52 6 56 22 2 12-16 14-30 12-20 6-44 4-56-2-20 8-62 14-72 2z" fill="#739f48"/></svg>
   <div id="garden"></div>
   <div class="spot" id="s0"></div>
   <div class="spot" id="s1"></div>
@@ -144,9 +158,19 @@ body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Goth
 </div>
 
 <div id="panel" role="dialog" aria-modal="true" aria-labelledby="ttl">
-  <div id="card">
+  <div id="intro">
+    <h1>까꿍 동물 친구들</h1>
+    <div id="zones" role="group" aria-label="만날 동물 고르기"></div>
+    <button id="go" type="button">시작하기</button>
+    <div id="tip" hidden>
+      <p>엄마, 아빠 목소리를 녹음하면 동물 이름을 그 목소리로 말해 줘요.</p>
+      <button id="tRec" type="button">목소리 녹음하기</button>
+      <p>놀다가 녹음하려면 왼쪽 위 단추를 1초 넘게 꾹 누르세요.</p>
+    </div>
+  </div>
+  <div id="card" hidden>
     <h1 id="ttl">어른용 설정</h1>
-    <p>이 창은 가만히 두면 저절로 닫혀요.</p>
+    <p>이 창은 가만히 두면 저절로 닫혀요. 이름을 말하는 목소리는 AI로 만든 음성이에요.</p>
     <button id="bSound" type="button"><span>소리</span><span></span></button>
     <button id="bVoice" type="button"><span>동물 이름 말해 주기</span><span></span></button>
     <button id="bZone" type="button"><span>동물 친구</span><span></span></button>
@@ -156,7 +180,7 @@ body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Goth
   </div>
   <div id="rec" hidden>
     <h2>목소리 녹음</h2>
-    <p>빨간 동그라미를 누르고 "토끼다! 깡충깡충!"처럼 말한 뒤 다시 누르세요. 녹음은 이 기기에만 저장돼요.</p>
+    <p>빨간 동그라미를 누르고 "토끼! 깡충깡충!"처럼 말한 뒤 다시 누르세요. 녹음은 이 기기에만 저장돼요.</p>
     <p id="msg" role="status"></p>
     <div id="list"></div>
     <button id="done" type="button">다 했어요</button>
@@ -278,7 +302,7 @@ function build() {
   const d = noiseBuf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
 }
-/* 기기 음성이나 전화가 끼어들면 소리 장치가 멈춘 채 돌아오지 않는 일이 있다.
+/* 전화나 다른 앱이 끼어들면 소리 장치가 멈춘 채 돌아오지 않는 일이 있다.
    깨워도 안 되면 손을 뗄 때 새로 만들고, 방금 못 낸 소리를 다시 낸다 */
 function wake(e) {
   if (!opt.sound || document.hidden) return;
@@ -296,11 +320,6 @@ function wake(e) {
     }
     if (ac.currentTime !== clock.t) clock = { at: now, t: ac.currentTime };
   } catch { ac = null; }
-  /* 일부 모바일 브라우저는 손을 뗄 때 한 번 말하게 해야 이후의 음성이 허용된다 */
-  if (e && e.type !== 'pointerdown' && !primed && opt.voice && 'speechSynthesis' in window) {
-    primed = true;
-    try { if (!speechSynthesis.speaking) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch {}
-  }
 }
 /* 한 번 누를 때 나는 소리는 한 묶음(bus)으로 보내고, 새로 누르면 앞 묶음을 통째로 멈춘다 */
 function lane() {
@@ -370,13 +389,17 @@ const CALLS = {
   bear: () => tone(0, .7, [140, 190, 105], { type: 'sawtooth', bp: 380, q: .8, g: .9, vib: [22, 16] }),
   elephant: () => { tone(0, .2, [330, 520], { type: 'sawtooth', bp: 1100, q: 1, g: .5 }); tone(.18, .65, [520, 720, 610], { type: 'sawtooth', bp: 1300, q: 1, g: .55, vib: [17, 24] }); }
 };
+const load = (name, to, k) => fetch(`sounds/${name}.wav`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => {
+  const v = new DataView(b);
+  if (v.getUint32(0) === 0x52494646 && v.getUint32(36) === 0x64617461) to[k] = { rate: v.getUint32(24, true), pcm: new Int16Array(b, 44) };
+}).catch(() => {});
 /* 실제 울음소리. 못 받으면 위의 합성음이 대신한다 */
 const real = {};
 for (const k of ['cat', 'dog', 'chick', 'pig', 'cow', 'sheep', 'duck', 'rooster', 'bear', 'elephant', 'lion', 'tiger', 'monkey', 'owl', 'wolf', 'penguin'])
-  fetch(`sounds/${k}.wav`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => {
-    const v = new DataView(b);
-    if (v.getUint32(0) === 0x52494646 && v.getUint32(36) === 0x64617461) real[k] = { rate: v.getUint32(24, true), pcm: new Int16Array(b, 44) };
-  }).catch(() => {});
+  load(k, real, k);
+/* 동물 이름을 말하는 목소리. 미리 만든 파일이라 어느 기기에서나 같다 */
+const lines = {};
+for (const k of [...Object.keys(ANIMALS), 'hello']) load('say-' + k, lines, k);
 function playPcm(c, gain, end) {
   if (!ac || !opt.sound) return null;
   try {
@@ -406,41 +429,27 @@ function sound(fn, animal) {
 const NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319];
 const note = x => tone(0, .38, [NOTES[Math.min(7, Math.max(0, Math.floor(x / innerWidth * 8)))]], { type: 'triangle', g: .3 });
 
-let voices = [], sayTimer = 0;
-/* 기기에 있는 한국어 음성 가운데 사람 목소리에 가까운 것을 앞에 둔다 */
-const rank = v => /natural|neural|online/i.test(v.name) ? 5 : /premium|enhanced|프리미엄|고품질|향상/i.test(v.name + v.voiceURI) ? 4 : /google/i.test(v.name) ? 3 : /yuna|유나|sora|소라/i.test(v.name) ? 2 :
-  /eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|에디|플로|할머니|할아버지|리드|로코|샌디|셸리/i.test(v.name) ? 0 : 1;
-const loadVoices = () => { try { voices = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)).sort((a, b) => rank(b) - rank(a)); } catch {} };
-if ('speechSynthesis' in window) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch {} }
+let sayTimer = 0, saidAt = 0;   /* saidAt: 이름을 다 말하는 때 */
 const clips = {};   /* 가족이 녹음한 말: 동물 → { rate, pcm } */
 let clipSrc = null;
 function hush() {
   clearTimeout(sayTimer);
-  try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch {}
+  saidAt = 0;
   if (clipSrc) { try { clipSrc.stop(); } catch {} clipSrc = null; }
 }
 function playClip(key) {
-  if (clips[key]) clipSrc = playPcm(clips[key], 1.7, src => { if (clipSrc === src) clipSrc = null; });
+  const c = clips[key] || lines[key];
+  if (c) clipSrc = playPcm(c, clips[key] ? 1.7 : 1.5, src => { if (clipSrc === src) clipSrc = null; });
 }
+/* 울음소리가 끝나면 이름을 말한다. 가족이 녹음한 말이 있으면 그것이 먼저다 */
 function tell(key) {
-  const a = ANIMALS[key], wait = callMs(key) + 150;
-  if (!clips[key]) { say(`${a.n}${(a.n.charCodeAt(a.n.length - 1) - 44032) % 28 ? '이다' : '다'}! ${a.say}!`, wait); return; }
   clearTimeout(sayTimer);
-  if (opt.voice && opt.sound) sayTimer = setTimeout(() => { hush(); playClip(key); }, wait);
-}
-function say(text, wait) {
-  clearTimeout(sayTimer);
-  if (!opt.voice || !opt.sound || !('speechSynthesis' in window)) return;
-  sayTimer = setTimeout(() => {
-    if (!voices.length) loadVoices();
-    if (!voices.length) return;
-    try {
-      hush();
-      const u = new SpeechSynthesisUtterance(text);
-      u.voice = voices[0]; u.lang = 'ko-KR'; u.rate = .9; u.pitch = 1.05; u.volume = .9;
-      speechSynthesis.speak(u);
-    } catch {}
-  }, wait);
+  const c = clips[key] || lines[key], wait = callMs(key) + 150;
+  if (!opt.sound) return;
+  saidAt = performance.now() + wait;
+  if (!opt.voice || !c) return;
+  saidAt += c.pcm.length / c.rate * 1000;
+  sayTimer = setTimeout(() => playClip(key), wait);
 }
 
 /* ---------- 누른 자리 효과 ---------- */
@@ -499,11 +508,27 @@ function look() {
   zone = opt.zone === 'farm' || opt.zone === 'wild' ? opt.zone : round % 2 ? 'wild' : 'farm';
   stage.dataset.scene = round % 3;
   stage.dataset.look = zone[0] + round % 3;
+  seat();
 }
 function deal() {
   if (deck[zone].length < 3) deck[zone] = shuffle([...ZONES[zone]]);
   spots.forEach(s => hide(s, deck[zone].pop()));
 }
+/* 헛간, 울타리, 나무의 밑동(왼쪽 오른쪽 높이)이 언덕 위로 뜨면 그 자리의 땅까지 내린다 */
+const ridge = (() => { const h = stage.querySelector('.h1'), n = h.getTotalLength(), a = []; for (let i = 0; i <= 600; i++) { const q = h.getPointAtLength(n * i / 600); if (q.y < 30) a.push(q); } return a; })();
+function seat() {
+  const land = $('land').getBoundingClientRect();
+  for (const el of document.querySelectorAll('.deco')) {
+    el.style.marginBottom = '';
+    const [a, b, foot] = el.dataset.base.split(' ').map(Number), r = el.getBoundingClientRect(), k = r.height / el.viewBox.baseVal.height;
+    const from = (r.left + a * k - land.left) / land.width * 100, to = (r.left + b * k - land.left) / land.width * 100;
+    let y = 0;
+    for (const q of ridge) if (q.x >= from - 1 && q.x <= to + 1) y = Math.max(y, q.y);
+    const gap = land.top + y / 62 * land.height + r.height * .04 - (r.top + foot * k);
+    if (gap > 0) el.style.marginBottom = -gap + 'px';
+  }
+}
+addEventListener('resize', seat);
 function hop(s) {
   if (!calm.matches) s.el.querySelector('.hop').animate(
     [{ transform: 'none' }, { transform: 'translateY(-26px) scale(1.05,1.08)', offset: .4 }, { transform: 'scale(1.06,.93)', offset: .75 }, { transform: 'none' }], { duration: 480, easing: 'ease-out' });
@@ -521,7 +546,12 @@ function meet(s) {
   s.el.querySelectorAll('.pop,.cover').forEach(n => n.getAnimations().forEach(a => a.cancel()));
   s.el.classList.add('open');
   sound(() => call(s.key), true); tell(s.key);
-  if (spots.every(o => o.open)) { turning = true; setTimeout(party, 1500); }
+  if (spots.every(o => o.open)) { turning = true; cheer(performance.now()); }
+}
+/* 마지막 동물의 이름을 다 말한 뒤에 축하한다. 계속 눌러도 8초는 넘기지 않는다 */
+function cheer(since) {
+  const now = performance.now(), wait = Math.min(Math.max(saidAt + 250, since + 1500), since + 8000) - now;
+  if (wait > 20) setTimeout(cheer, wait, since); else party();
 }
 function party() {
   stage.classList.add('party');
@@ -596,7 +626,7 @@ for (const k of ['contextmenu', 'gesturestart', 'dblclick', 'dragstart', 'select
 
 /* 키보드를 두드려도 논다 */
 addEventListener('keydown', e => {
-  if (panel.classList.contains('on')) { if (e.key === 'Escape') closePanel(); else stay(); return; }
+  if (panel.classList.contains('on')) { if (e.key === 'Escape' && began) closePanel(); else stay(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || /^(F\d+|Escape|Shift|Control|Alt|Meta)$/.test(e.key)) return;
   e.preventDefault();
   if (e.repeat) return;
@@ -607,7 +637,7 @@ addEventListener('keydown', e => {
 
 /* 한참 못 찾으면 숨은 친구가 꼼지락거린다 */
 setInterval(() => {
-  if (turning || document.hidden || performance.now() - lastFound < 3500) return;
+  if (!began || turning || document.hidden || performance.now() - lastFound < 3500) return;
   const shut = spots.filter(s => !s.open);
   if (shut.length) wiggle(pick(shut));
 }, 2800);
@@ -619,8 +649,9 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---------- 어른용 설정 ---------- */
-let idle = 0;
+let idle = 0, began = false;   /* began: 시작하기를 눌렀는가 */
 const paint = () => {
+  for (const b of $('zones').children) b.setAttribute('aria-pressed', b.dataset.z === (opt.zone || 'both'));
   $('bZone').lastElementChild.textContent = { farm: '농장만', wild: '야생만' }[opt.zone] || '번갈아';
   $('bSound').lastElementChild.textContent = opt.sound ? '켜짐' : '꺼짐';
   $('bVoice').lastElementChild.textContent = opt.voice ? '켜짐' : '꺼짐';
@@ -628,7 +659,7 @@ const paint = () => {
   $('recN').textContent = `${Object.keys(clips).length} / ${Object.keys(ANIMALS).length}`;
   $('bFull').style.display = document.fullscreenEnabled ? '' : 'none';
 };
-const stay = () => { clearTimeout(idle); idle = setTimeout(() => take ? stay() : closePanel(), $('rec').hidden ? 10000 : 90000); };
+const stay = () => { clearTimeout(idle); if (began) idle = setTimeout(() => take ? stay() : closePanel(), $('rec').hidden ? 10000 : 90000); };
 function openPanel() { fingers.clear(); hush(); $('card').hidden = false; $('rec').hidden = true; paint(); panel.classList.add('on'); stay(); }
 function closePanel() { clearTimeout(idle); panel.classList.remove('on'); endRec(); }
 const save = () => { try { localStorage.setItem('peek-opt', JSON.stringify(opt)); } catch {} paint(); };
@@ -638,11 +669,12 @@ $('bSound').onclick = () => {
   if (opt.sound) { wake(); note(0); }
   else { hush(); if (ac) ac.suspend().catch(() => {}); }
 };
-$('bZone').onclick = () => {
-  opt.zone = { farm: 'wild', wild: 'both' }[opt.zone] || 'farm'; save();
+function setZone(z) {
+  opt.zone = z; save();
   if (!turning) { garden.replaceChildren(); look(); deal(); }
 };
-$('bVoice').onclick = () => { opt.voice = !opt.voice; save(); if (opt.voice) say('안녕!', 0); else hush(); };
+$('bZone').onclick = () => setZone({ farm: 'wild', wild: 'both' }[opt.zone] || 'farm');
+$('bVoice').onclick = () => { opt.voice = !opt.voice; save(); hush(); if (opt.voice) { wake(); playClip('hello'); } };
 $('bFull').onclick = () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); p && p.catch(() => {}); } catch {} };
 document.addEventListener('fullscreenchange', paint);
 $('back').onclick = closePanel;
@@ -673,8 +705,9 @@ const ICON = {
   play: '<svg viewBox="0 0 24 24"><path d="M6 3.500l15 8.500-15 8.500z" fill="#4a2c1d"/></svg>',
   del: '<svg viewBox="0 0 24 24" fill="none" stroke="#4a2c1d" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'
 };
+const face = a => `<svg viewBox="22 -8 156 146" aria-hidden="true">${a.back}<ellipse cx="100" cy="80" rx="55" ry="48" fill="${a.d}"/><ellipse cx="92" cy="72" rx="56" ry="48" fill="${a.c}" clip-path="url(#headClip)"/>${a.face}</svg>`;
 $('list').innerHTML = Object.entries(ANIMALS).map(([k, a]) => `<div class="row" id="r-${k}">
-  <svg viewBox="22 -8 156 146" aria-hidden="true">${a.back}<ellipse cx="100" cy="80" rx="55" ry="48" fill="${a.d}"/><ellipse cx="92" cy="72" rx="56" ry="48" fill="${a.c}" clip-path="url(#headClip)"/>${a.face}</svg>
+  ${face(a)}
   <span>${a.n}</span><button type="button" data-do="rec" data-k="${k}"></button><button type="button" data-do="play" data-k="${k}" aria-label="${a.n} 녹음 듣기">${ICON.play}</button><button type="button" data-do="del" data-k="${k}" aria-label="${a.n} 녹음 지우기">${ICON.del}</button></div>`).join('');
 function rows() {
   for (const [k, a] of Object.entries(ANIMALS)) {
@@ -766,10 +799,10 @@ $('list').onclick = e => {
   }
 };
 /* 다른 페이지 안에 끼워진 화면에서는 마이크를 쓸 수 없어 버튼을 감춘다 */
-$('bRec').hidden = window.self !== window.top || !window.MediaRecorder || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+$('bRec').hidden = $('tip').hidden = window.self !== window.top || !window.MediaRecorder || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 $('bRec').style.display = $('bRec').hidden ? 'none' : '';
-$('bRec').onclick = () => { $('card').hidden = true; $('rec').hidden = false; panel.scrollTop = 0; tellMsg(''); rows(); stay(); };
-function leaveRec() { endRec(); hush(); $('rec').hidden = true; $('card').hidden = false; paint(); stay(); }
+$('bRec').onclick = $('tRec').onclick = () => { $('card').hidden = $('intro').hidden = true; $('rec').hidden = false; panel.scrollTop = 0; tellMsg(''); rows(); stay(); };
+function leaveRec() { endRec(); hush(); $('rec').hidden = true; $(began ? 'card' : 'intro').hidden = false; panel.scrollTop = 0; paint(); stay(); }
 /* 녹음하던 중에 눌러도 그때까지 한 말은 저장하고 나간다 */
 $('done').onclick = () => { if (take && take.mr) { take.leave = true; stopRec(); } else leaveRec(); };
 loadClips();
@@ -781,6 +814,16 @@ round = (theme ? theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').ma
 lastFound = performance.now();
 look();
 deal();
+$('zones').innerHTML = [['farm', '농장', ['cow']], ['wild', '야생', ['lion']], ['both', '둘 다', ['cow', 'lion']]].map(([z, n, a]) =>
+  `<button type="button" data-z="${z}"${a[1] ? ' class="two"' : ''}><span>${a.map(k => face(ANIMALS[k])).join('')}</span>${n}</button>`).join('');
+$('zones').onclick = e => { const b = e.target.closest('button'); if (b) setZone(b.dataset.z); };
+$('go').onclick = e => {
+  wake(e); began = true; closePanel(); $('intro').hidden = true;
+  lastFound = performance.now();
+  if (opt.voice) playClip('hello');
+};
+paint();
+panel.classList.add('on');
 }
 </script>
 </body>

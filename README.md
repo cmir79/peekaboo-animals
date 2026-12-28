@@ -4,15 +4,20 @@
 
 **놀러 가기: https://cmir79.github.io/peekaboo-animals/**
 
+- 처음 화면에서 농장, 야생, 둘 다 가운데 고르고 시작합니다.
 - 덤불, 바구니, 바위, 통나무를 누르면 숨어 있던 동물이 울음소리와 함께 나옵니다.
 - 농장 동물 9종과 야생 동물 9종이 서로 다른 배경에서 번갈아 나옵니다.
 - 셋을 다 찾으면 풍선이 떠오르고, 낮, 노을, 밤이 바뀝니다.
 - 왼쪽 위 버튼을 1초 남짓 꾹 누르면 어른용 설정(소리, 이름 말하기, 농장·야생 고르기, 목소리 녹음, 전체 화면)이 열립니다.
 - 가족 목소리를 녹음하면 그 목소리로 동물 이름을 말합니다. 녹음은 그 기기의 브라우저에만 저장되고 어디로도 보내지 않습니다.
 
+## 나레이터 목소리
+
+동물 이름을 말하는 `sounds/say-*.wav` 는 사람이 녹음한 것이 아니라 AI 음성 합성 모델 [Supertonic 2](https://huggingface.co/Supertone/supertonic-2)(Supertone, OpenRAIL-M)로 만든 음성입니다. 모델은 이 저장소에 들어 있지 않습니다.
+
 ## 울음소리 출처
 
-`sounds/` 의 파일은 위키미디어 공용의 녹음을 잘라 음량과 잡음을 다듬은 것이며, 각각 원본과 같은 라이선스를 따릅니다. 토끼와 개구리 소리는 코드로 합성합니다.
+`sounds/` 의 울음소리 파일은 위키미디어 공용의 녹음을 잘라 음량과 잡음을 다듬은 것이며, 각각 원본과 같은 라이선스를 따릅니다. 토끼와 개구리 소리는 코드로 합성합니다.
 
 | 동물 | 원본 | 만든 이 | 라이선스 |
 |---|---|---|---|
@@ -29,7 +34,7 @@
 | 닭 | [Rooster crowing.ogg](https://commons.wikimedia.org/wiki/File:Rooster_crowing.ogg) | Filo gèn' | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | 사자 | [Lion raring-sound1TamilNadu178.ogg](https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg) | த\*உழவன் | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) |
 | 호랑이 | [439280 schots angry-tiger.wav](https://commons.wikimedia.org/wiki/File:439280_schots_angry-tiger.wav) | schots | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| 원숭이(침팬지 녹음) | [Pant-hoot call made by a male chimpanzee.ogg](https://commons.wikimedia.org/wiki/File:Pant-hoot_call_made_by_a_male_chimpanzee.ogg) | Pawel Fedurek et al. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| 원숭이(일본원숭이 녹음) | [Role-of-vocal-tract-characteristics-in-individual-discrimination-by-Japanese-macaques-(Macaca-srep32042-s2.oga](https://commons.wikimedia.org/wiki/File:Role-of-vocal-tract-characteristics-in-individual-discrimination-by-Japanese-macaques-%28Macaca-srep32042-s2.oga) | Furuyama T, Kobayasi K, Riquimaroux H | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | 부엉이(올빼미 녹음) | [Strix aluco - Tawny Owl XC565861.mp3](https://commons.wikimedia.org/wiki/File:Strix_aluco_-_Tawny_Owl_XC565861.mp3) | Alvaro Ortiz Troncoso | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | 늑대 | [Wolf howls.ogg](https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg) | 원본 페이지 참고 | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) |
 | 펭귄 | [Vocal-individuality-cues-in-the-African-penguin-(Spheniscus-demersus)-a-source-filter-theory-srep17255-s2.oga](https://commons.wikimedia.org/wiki/File:Vocal-individuality-cues-in-the-African-penguin-%28Spheniscus-demersus%29-a-source-filter-theory-srep17255-s2.oga) | Favaro L, Gamba M, Alfieri C, Pessani D, McElligott A | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
