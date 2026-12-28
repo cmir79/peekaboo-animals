@@ -206,26 +206,42 @@ const COVERS = [
 ];
 
 /* ---------- 소리: 동물 울음은 녹음, 나머지와 녹음이 없는 동물은 합성 ---------- */
-let ac = null, out = null, noiseBuf = null, live = 0, primed = false;
+let ac = null, out = null, noiseBuf = null, bus = null, primed = false;
+let ran = false, redo = null, clock = { at: 0, t: -1 };   /* ran: 한 번이라도 소리가 났는가, redo: 방금 낸 소리 */
 const opt = { sound: true, voice: true };
 try { Object.assign(opt, JSON.parse(localStorage.getItem('peek-opt') || '{}')); } catch {}
 
+function build() {
+  /* 아이폰 무음 모드에서도 놀이 소리가 나게 한다(지원하는 판만) */
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+  const c = ac = new (window.AudioContext || window.webkitAudioContext)();
+  ran = c.state === 'running'; bus = null; clock = { at: 0, t: -1 };
+  c.onstatechange = () => { if (ac !== c) return; if (c.state === 'running') ran = true; else if (ran && !document.hidden && opt.sound) c.resume().catch(() => {}); };
+  const comp = c.createDynamicsCompressor();
+  comp.threshold.value = -20; comp.ratio.value = 12;
+  out = c.createGain(); out.gain.value = .45;
+  out.connect(comp); comp.connect(c.destination);
+  noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate);
+  const d = noiseBuf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+}
+/* 기기 음성이나 전화가 끼어들면 소리 장치가 멈춘 채 돌아오지 않는 일이 있다.
+   깨워도 안 되면 손을 뗄 때 새로 만들고, 방금 못 낸 소리를 다시 낸다 */
 function wake(e) {
   if (!opt.sound || document.hidden) return;
   try {
-    if (!ac) {
-      /* 아이폰 무음 모드에서도 놀이 소리가 나게 한다(지원하는 판만) */
-      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
-      ac = new (window.AudioContext || window.webkitAudioContext)();
-      const comp = ac.createDynamicsCompressor();
-      comp.threshold.value = -20; comp.ratio.value = 12;
-      out = ac.createGain(); out.gain.value = .45;
-      out.connect(comp); comp.connect(ac.destination);
-      noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
-      const d = noiseBuf.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    if (!ac) build();
+    const now = performance.now(), frozen = ac.state === 'running' && ac.currentTime === clock.t && now - clock.at > 250;
+    if (ac.state !== 'running' || frozen) {
+      if (ran && e && e.type !== 'pointerdown') {
+        const old = ac, again = redo;
+        build();
+        old.close().catch(() => {});
+        if (again && now - again.at < 1500) again.fn();
+      }
+      if (ac.state !== 'running') ac.resume().catch(() => {});
     }
-    if (ac.state !== 'running') ac.resume().catch(() => {});
+    if (ac.currentTime !== clock.t) clock = { at: now, t: ac.currentTime };
   } catch { ac = null; }
   /* 일부 모바일 브라우저는 손을 뗄 때 한 번 말하게 해야 이후의 음성이 허용된다 */
   if (e && e.type !== 'pointerdown' && !primed && opt.voice && 'speechSynthesis' in window) {
@@ -233,10 +249,31 @@ function wake(e) {
     try { if (!speechSynthesis.speaking) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch {}
   }
 }
+/* 한 번 누를 때 나는 소리는 한 묶음(bus)으로 보내고, 새로 누르면 앞 묶음을 통째로 멈춘다 */
+function lane() {
+  if (!bus) { const g = ac.createGain(); g.connect(out); bus = { g, srcs: new Set() }; }
+  return bus;
+}
+function keep(b, src, amp, end) {
+  b.srcs.add(src);
+  src.onended = () => { b.srcs.delete(src); amp.disconnect(); if (end) end(src); };
+}
+function cut() {
+  hush();
+  const b = bus; bus = null;
+  if (!b || !ac) return;
+  try {
+    const t = ac.currentTime;
+    b.g.gain.setValueAtTime(1, t); b.g.gain.linearRampToValueAtTime(0, t + .025);
+    for (const src of b.srcs) try { src.stop(t + .03); } catch {}
+  } catch {}
+}
 /* f: 음높이 경로, bp: 울림 주파수, vib: [빠르기, 폭] */
 function tone(at, dur, f, { type = 'sine', g = .5, bp = 0, q = 2, vib = null, noise = false } = {}) {
-  if (!ac || !opt.sound || live >= 9) return;
+  if (!ac || !opt.sound) return;
   try {
+    const b = lane();
+    if (b.srcs.size >= 16) return;
     const t = ac.currentTime + at + .01, amp = ac.createGain();
     const src = noise ? ac.createBufferSource() : ac.createOscillator();
     if (noise) { src.buffer = noiseBuf; src.loop = true; }
@@ -254,11 +291,9 @@ function tone(at, dur, f, { type = 'sine', g = .5, bp = 0, q = 2, vib = null, no
     amp.gain.exponentialRampToValueAtTime(g, t + Math.min(.04, dur * .3));
     amp.gain.setValueAtTime(g, t + dur * .55);
     amp.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    if (bp) { const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = bp; b.Q.value = q; src.connect(b); b.connect(amp); }
+    if (bp) { const w = ac.createBiquadFilter(); w.type = 'bandpass'; w.frequency.value = bp; w.Q.value = q; src.connect(w); w.connect(amp); }
     else src.connect(amp);
-    amp.connect(out);
-    live++;
-    src.onended = () => { live--; amp.disconnect(); };
+    amp.connect(b.g); keep(b, src, amp);
     src.start(t); src.stop(t + dur + .03);
   } catch {}
 }
@@ -274,7 +309,7 @@ const CALLS = {
   elephant: () => { tone(0, .2, [330, 520], { type: 'sawtooth', bp: 1100, q: 1, g: .5 }); tone(.18, .65, [520, 720, 610], { type: 'sawtooth', bp: 1300, q: 1, g: .55, vib: [17, 24] }); }
 };
 /* 실제 울음소리. 못 받으면 위의 합성음이 대신한다 */
-const real = {}, calling = {};
+const real = {};
 for (const k of ['cat', 'dog', 'chick', 'pig', 'cow', 'bear', 'elephant'])
   fetch(`sounds/${k}.wav`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => {
     const v = new DataView(b);
@@ -288,19 +323,23 @@ function playPcm(c, gain, end) {
       const d = c.buf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = c.pcm[i] / 32768;
     }
-    const src = ac.createBufferSource(), amp = ac.createGain();
+    const b = lane(), src = ac.createBufferSource(), amp = ac.createGain();
     src.buffer = c.buf; amp.gain.value = gain;
-    src.connect(amp); amp.connect(out);
-    src.onended = () => { amp.disconnect(); if (end) end(src); };
+    src.connect(amp); amp.connect(b.g); keep(b, src, amp, end);
     src.start();
     return src;
   } catch { return null; }
 }
 const callMs = k => real[k] ? real[k].pcm.length / real[k].rate * 1000 : 750;
-function call(k) {
-  if (!real[k]) { CALLS[k](); return; }
-  if (calling[k]) { try { calling[k].stop(); } catch {} }
-  calling[k] = playPcm(real[k], 1.3);
+function call(k) { if (real[k]) playPcm(real[k], 1.3); else CALLS[k](); }
+/* 새 소리를 낸다. 손바닥으로 여러 곳이 같이 눌리면 울음소리가 이긴다 */
+let calledAt = -1e9;
+function sound(fn, animal) {
+  const now = performance.now();
+  if (animal || now - calledAt > 250) cut();
+  if (animal) calledAt = now;
+  if (animal || !redo || now - calledAt > 250) redo = { fn, at: now };
+  fn();
 }
 const NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319];
 const note = x => tone(0, .38, [NOTES[Math.min(7, Math.max(0, Math.floor(x / innerWidth * 8)))]], { type: 'triangle', g: .3 });
@@ -315,7 +354,7 @@ const clips = {};   /* 가족이 녹음한 말: 동물 → { rate, pcm } */
 let clipSrc = null;
 function hush() {
   clearTimeout(sayTimer);
-  try { speechSynthesis.cancel(); } catch {}
+  try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch {}
   if (clipSrc) { try { clipSrc.stop(); } catch {} clipSrc = null; }
 }
 function playClip(key) {
@@ -407,13 +446,13 @@ function wiggle(s) {
   s.el.querySelector('.pop').animate([{ transform: 'translateY(84px)' }, { transform: 'translateY(58px)' }, { transform: 'translateY(84px)' }], { duration: 900, easing: 'ease-in-out' });
 }
 function meet(s) {
-  if (s.open) { hop(s); call(s.key); tell(s.key); return; }
+  if (s.open) { hop(s); sound(() => call(s.key), true); tell(s.key); return; }
   if (turning) return;
   s.open = true; lastFound = performance.now();
   /* 꼼지락거리는 중이면 멈춰야 바로 튀어나온다 */
   s.el.querySelectorAll('.pop,.cover').forEach(n => n.getAnimations().forEach(a => a.cancel()));
   s.el.classList.add('open');
-  call(s.key); tell(s.key);
+  sound(() => call(s.key), true); tell(s.key);
   if (spots.every(o => o.open)) { turning = true; setTimeout(party, 1500); }
 }
 function party() {
@@ -447,13 +486,13 @@ function touchAt(x, y, target) {
   const b = target && target.closest('.balloon');
   if (b) {
     b.remove(); burst(x, y, 9);
-    tone(0, .09, 0, { noise: true, bp: 1500, q: .7, g: .5 }); tone(.03, .2, [700, 1400], { g: .3 });
+    sound(() => { tone(0, .09, 0, { noise: true, bp: 1500, q: .7, g: .5 }); tone(.03, .2, [700, 1400], { g: .3 }); });
     return;
   }
   const el = target && target.closest('.spot');
   burst(x, y, 6);
-  if (el) { const s = spots.find(o => o.el === el); const quiet = turning && !s.open; meet(s); if (quiet) note(x); return; }
-  note(x);
+  if (el) { const s = spots.find(o => o.el === el); const quiet = turning && !s.open; meet(s); if (quiet) sound(() => note(x)); return; }
+  sound(() => note(x));
   if (y > $('land').getBoundingClientRect().top + innerHeight * .1) plant(x, y);
 }
 let holdTimer = 0, holdId = null;

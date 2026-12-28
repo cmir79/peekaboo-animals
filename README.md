@@ -15,7 +15,7 @@
 
 | 동물 | 원본 | 만든 이 | 라이선스 |
 |---|---|---|---|
-| 고양이 | [Maullido de gata hembra joven.ogg](https://commons.wikimedia.org/wiki/File:Maullido_de_gata_hembra_joven.ogg) | George Miquilena | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| 고양이 | [Felis silvestris catus meows.ogg](https://commons.wikimedia.org/wiki/File:Felis_silvestris_catus_meows.ogg) | Tobias Puderer | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | 강아지 | [Barking of a dog.ogg](https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg) | Amada44 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | 병아리 | [Chicks and Cock Sound.ogg](https://commons.wikimedia.org/wiki/File:Chicks_and_Cock_Sound.ogg) | Ready Street | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | 돼지 | [Mudchute pig 1.ogg](https://commons.wikimedia.org/wiki/File:Mudchute_pig_1.ogg) | Secretlondon | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
