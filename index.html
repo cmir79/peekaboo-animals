@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>까꿍 동물 친구들</title>
-<meta name="claude:search" content="두 돌 무렵 아기가 손가락 하나로 노는 까꿍 놀이 웹게임. 덤불, 바구니, 선물 상자를 누르면 숨어 있던 동물이 울음소리와 함께 튀어나오고, 셋을 다 찾으면 풍선이 떠오른다. 어른용 설정에서 가족 목소리를 녹음해 동물 이름을 들려줄 수도 있다. 들판 그림이 낮, 노을, 밤으로 바뀐다. Toddler peekaboo tap game with farm animals and balloons.">
+<meta name="claude:search" content="두 돌 무렵 아기가 손가락 하나로 노는 까꿍 놀이 웹게임. 덤불, 바구니, 바위, 통나무를 누르면 숨어 있던 농장 동물과 야생 동물이 울음소리와 함께 튀어나오고, 셋을 다 찾으면 풍선이 떠오른다. 어른용 설정에서 가족 목소리를 녹음해 동물 이름을 들려줄 수도 있다. 농장과 초원 그림이 번갈아 나오고 낮, 노을, 밤으로 바뀐다. Toddler peekaboo tap game with farm and wild animals.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
@@ -15,12 +15,21 @@ body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Goth
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #stage svg{display:block}
 
-/* 배경: 하늘 세 장을 겹쳐 두고 투명도로만 바꾼다 */
-.sky{position:absolute;inset:0;opacity:0;transition:opacity 2s}
-.day{background:linear-gradient(#58bdec,#c9effa 62%)}
-.eve{background:linear-gradient(#f58a6b,#ffd894 62%)}
-.night{background:linear-gradient(#1f2f6e,#5a6fb8 62%)}
-[data-scene="0"] .day,[data-scene="1"] .eve,[data-scene="2"] .night{opacity:1}
+/* 배경: 하늘을 겹쳐 두고 투명도로만 바꾼다. f 농장, w 야생, 0 낮 1 노을 2 밤 */
+.sky,.time{position:absolute;inset:0;opacity:0;transition:opacity 2s}
+.f0{background:linear-gradient(#58bdec,#c9effa 62%)}
+.f1{background:linear-gradient(#f58a6b,#ffd894 62%)}
+.f2{background:linear-gradient(#1f2f6e,#5a6fb8 62%)}
+.w0{background:linear-gradient(#35b3b0,#fff0b8 62%)}
+.w1{background:linear-gradient(#c8436b,#ffb45e 62%)}
+.w2{background:linear-gradient(#2c1f5c,#7a5aa6 62%)}
+[data-look="f0"] .f0,[data-look="f1"] .f1,[data-look="f2"] .f2,[data-look="w0"] .w0,[data-look="w1"] .w1,[data-look="w2"] .w2,
+[data-scene="0"] .t0,[data-scene="1"] .t1,[data-scene="2"] .t2{opacity:1}
+.deco{position:absolute;opacity:0;transition:opacity 1.6s;left:5%;bottom:53%;height:34vmin}
+[data-look^="f"] .farm,[data-look^="w"] .wild{opacity:1}
+.tree2{left:auto;right:24%;bottom:49%;height:20vmin}
+.fence{left:36%;bottom:46%;height:11vmin}
+@media(orientation:portrait){.deco{left:auto;right:3%;bottom:62%;height:32vmin}.tree2{right:auto;left:4%;bottom:37%;height:26vmin}.fence{right:auto;left:4%;bottom:39%;height:14vmin}}
 .orb{position:absolute;top:5%;right:9%;width:21vmin;height:21vmin}
 .stars{position:absolute;inset:0 0 45%;width:100%;height:55%}
 .cloud{position:absolute;width:34vmin;animation:drift 26s ease-in-out infinite alternate}
@@ -30,8 +39,11 @@ body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Goth
 #land{position:absolute;left:0;bottom:0;width:100%;height:62%}
 #land path{transition:fill 2s}
 .h1{fill:#a5d977}.h2{fill:#7cc557}.h3{fill:#57ab42}
-[data-scene="1"] .h1{fill:#d6c264}[data-scene="1"] .h2{fill:#a9ae4c}[data-scene="1"] .h3{fill:#7f9440}
-[data-scene="2"] .h1{fill:#4b7f86}[data-scene="2"] .h2{fill:#37696c}[data-scene="2"] .h3{fill:#285456}
+[data-look="f1"] .h1{fill:#d6c264}[data-look="f1"] .h2{fill:#a9ae4c}[data-look="f1"] .h3{fill:#7f9440}
+[data-look="f2"] .h1{fill:#4b7f86}[data-look="f2"] .h2{fill:#37696c}[data-look="f2"] .h3{fill:#285456}
+[data-look="w0"] .h1{fill:#f0cf73}[data-look="w0"] .h2{fill:#e2b04c}[data-look="w0"] .h3{fill:#c98f35}
+[data-look="w1"] .h1{fill:#c9774f}[data-look="w1"] .h2{fill:#a95a45}[data-look="w1"] .h3{fill:#86423f}
+[data-look="w2"] .h1{fill:#6a5488}[data-look="w2"] .h2{fill:#54427a}[data-look="w2"] .h3{fill:#403266}
 
 /* 숨는 자리 */
 .spot{position:absolute;width:min(30vw,47vh);aspect-ratio:200/265}
@@ -89,7 +101,7 @@ body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Goth
 @media(prefers-reduced-motion:reduce){
   .cloud,.eyes,.party .hop{animation:none}
   .pop,.open .pop{transition:transform .2s ease-out}
-  .sky,#land path{transition-duration:.4s}
+  .sky,.time,.deco,#land path{transition-duration:.4s}
 }
 </style>
 </head>
@@ -99,14 +111,15 @@ body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Goth
   <clipPath id="holeClip"><rect x="-40" y="-90" width="280" height="308"/></clipPath>
 </defs></svg>
 
-<div id="stage" data-scene="0" role="application" aria-label="까꿍 놀이. 아무 곳이나 누르면 동물이 나와요">
-  <div class="sky day">
+<div id="stage" data-scene="0" data-look="f0" role="application" aria-label="까꿍 놀이. 아무 곳이나 누르면 동물이 나와요">
+  <div class="sky f0"></div><div class="sky f1"></div><div class="sky f2"></div><div class="sky w0"></div><div class="sky w1"></div><div class="sky w2"></div>
+  <div class="time t0">
     <svg class="orb" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#ffe88a" opacity=".45"/><circle cx="50" cy="50" r="35" fill="#ffd23f"/><path d="M50 15a35 35 0 1 1-25 60 40 40 0 0 0 25-60z" fill="#ffbf2b"/></svg>
   </div>
-  <div class="sky eve">
+  <div class="time t1">
     <svg class="orb" style="top:19%" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#ffd9a0" opacity=".5"/><circle cx="50" cy="50" r="36" fill="#ff6f4e"/></svg>
   </div>
-  <div class="sky night">
+  <div class="time t2">
     <svg class="stars" id="stars" viewBox="0 0 100 55" preserveAspectRatio="none"></svg>
     <svg class="orb" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fff3bd" opacity=".16"/><path d="M62 14a37 37 0 1 0 24 48A31 31 0 0 1 62 14z" fill="#ffeeb0"/></svg>
   </div>
@@ -117,6 +130,10 @@ body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Goth
     <path class="h2" d="M0 24C20 14 34 18 52 23S84 24 100 16V62H0z"/>
     <path class="h3" d="M0 44C24 34 52 46 72 42S92 36 100 38V62H0z"/>
   </svg>
+  <svg class="deco farm" viewBox="0 0 160 130" aria-hidden="true"><path d="M112 36q0-22 16-22t16 22v84h-32z" fill="#e9e4da"/><path d="M130 14q14 2 14 22v84h-12z" fill="#c9c1b4"/><path d="M108 38q0-28 20-28t20 28z" fill="#9aa7b5"/><path d="M12 62L62 22l50 40v60H12z" fill="#d8483a"/><path d="M84 40l28 22v60H84z" fill="#b8362c"/><path d="M4 66L62 18l58 48" fill="none" stroke="#fff3e0" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><rect x="40" y="78" width="44" height="44" fill="#8e2a22"/><path d="M42 80l40 40M82 80l-40 40M41 79h42v42H41z" fill="none" stroke="#fff3e0" stroke-width="5"/><circle cx="62" cy="54" r="10" fill="#8e2a22" stroke="#fff3e0" stroke-width="5"/></svg>
+  <svg class="deco farm fence" viewBox="0 0 170 44" aria-hidden="true"><path d="M0 16h170M0 32h170" stroke="#e7d9c0" stroke-width="7"/><path d="M12 44V8l6-6 6 6v36zM52 44V8l6-6 6 6v36zM92 44V8l6-6 6 6v36zM132 44V8l6-6 6 6v36z" fill="#fff6e4"/></svg>
+  <svg class="deco wild" viewBox="0 0 170 130" aria-hidden="true"><path d="M80 126c6-30 4-46-14-70l8-4c10 12 14 20 17 30 5-14 14-26 30-36l6 6c-20 16-28 38-27 74z" fill="#6b3f2a"/><path d="M6 56C2 40 26 30 44 32 56 16 92 10 108 22c24-6 52 6 56 22 2 12-16 14-30 12-20 6-44 4-56-2-20 8-62 14-72 2z" fill="#5f8f3a"/><path d="M6 56c14 4 44 0 70-10 22 8 56 8 88-4 4 14-14 16-30 14-20 6-44 4-56-2-20 8-62 14-72 2z" fill="#46712d"/></svg>
+  <svg class="deco wild tree2" viewBox="0 0 170 130" aria-hidden="true"><path d="M80 126c6-30 4-46-14-70l8-4c10 12 14 20 17 30 5-14 14-26 30-36l6 6c-20 16-28 38-27 74z" fill="#7b4c34"/><path d="M6 56C2 40 26 30 44 32 56 16 92 10 108 22c24-6 52 6 56 22 2 12-16 14-30 12-20 6-44 4-56-2-20 8-62 14-72 2z" fill="#739f48"/></svg>
   <div id="garden"></div>
   <div class="spot" id="s0"></div>
   <div class="spot" id="s1"></div>
@@ -132,6 +149,7 @@ body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Goth
     <p>이 창은 가만히 두면 저절로 닫혀요.</p>
     <button id="bSound" type="button"><span>소리</span><span></span></button>
     <button id="bVoice" type="button"><span>동물 이름 말해 주기</span><span></span></button>
+    <button id="bZone" type="button"><span>동물 친구</span><span></span></button>
     <button id="bRec" type="button" hidden><span>엄마·아빠 목소리 녹음</span><span id="recN"></span></button>
     <button id="bFull" type="button"><span>전체 화면</span><span></span></button>
     <button id="back" type="button">놀이로 돌아가기</button>
@@ -162,7 +180,10 @@ const cheeks = (c = '#ff8f86') => `<g fill="${c}" opacity=".6"><circle cx="64" c
 const smile = (y = 98) => `<path d="M88 ${y}q6 8 12 0q6 8 12 0" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
 const mirror = s => s + `<g transform="matrix(-1 0 0 1 200 0)">${s}</g>`;
 
-/* c 밝은 면, d 그늘 면, b 배, back 머리 뒤, face 얼굴 */
+/* 머리 둘레의 갈기·털 */
+const ring = (n, r, size, cy, turn = 0) => Array.from({ length: n }, (_, i) => `<circle cx="${(100 + Math.cos(i / n * 6.283 + turn) * r).toFixed(1)}" cy="${(cy + Math.sin(i / n * 6.283 + turn) * r).toFixed(1)}" r="${size}"/>`).join('');
+
+/* c 밝은 면, d 그늘 면, bd 몸 색(없으면 d), b 배, back 머리 뒤, face 얼굴 */
 const ANIMALS = {
   cat: { n: '고양이', say: '야옹', c: '#f8a94f', d: '#e08732', b: '#ffe5bf',
     back: mirror('<path d="M50 62L48 22q0-8 8-4L88 40z" fill="#e08732"/><path d="M57 50L56 30L74 42z" fill="#ffb9a8"/>'),
@@ -193,17 +214,49 @@ const ANIMALS = {
     face: '<ellipse cx="100" cy="97" rx="25" ry="20" fill="#e6bd8d"/>' + eyes(72) + '<ellipse cx="100" cy="88" rx="9" ry="7" fill="' + INK + '"/>' + smile(100) },
   elephant: { n: '코끼리', say: '뿌우', c: '#a9bfd6', d: '#86a0bd', b: '#c6d6e6',
     back: mirror('<ellipse cx="50" cy="72" rx="29" ry="38" fill="#86a0bd"/><ellipse cx="46" cy="74" rx="17" ry="26" fill="#f7b7bf"/>'),
-    face: eyes(70, 25) + cheeks('#f58a9a') + '<path d="M88 80c-2 26 2 46 22 46 18 0 26-14 20-24-4-6-13-3-12 4 1 5-6 6-6-2V80z" fill="#94adc8"/><path d="M90 92h20M91 103h19" stroke="#7690ae" stroke-width="3.5" stroke-linecap="round"/>' }
+    face: eyes(70, 25) + cheeks('#f58a9a') + '<path d="M88 80c-2 26 2 46 22 46 18 0 26-14 20-24-4-6-13-3-12 4 1 5-6 6-6-2V80z" fill="#94adc8"/><path d="M90 92h20M91 103h19" stroke="#7690ae" stroke-width="3.5" stroke-linecap="round"/>' },
+  sheep: { n: '양', say: '메에', c: '#ffe9d6', d: '#eccdb2', b: '#ffffff', bd: '#e6e7f0',
+    back: '<g fill="#f3f3fa">' + ring(12, 54, 23, 78) + '</g>' + mirror('<ellipse cx="38" cy="82" rx="18" ry="10" fill="#eccdb2" transform="rotate(-18 38 82)"/>'),
+    face: '<g fill="#fff"><circle cx="72" cy="40" r="17"/><circle cx="128" cy="40" r="17"/><circle cx="100" cy="33" r="21"/></g>' + eyes(78, 22) + cheeks() + '<ellipse cx="100" cy="95" rx="7" ry="5" fill="#d98a86"/>' + smile(102) },
+  duck: { n: '오리', say: '꽥꽥', c: '#ffffff', d: '#dbe2ee', b: '#fff',
+    back: '<path d="M96 40C84 24 92 10 102 8c0 8 4 10 12 8-2 10-8 14-8 24z" fill="#dbe2ee"/>' + mirror('<path d="M62 146C38 146 32 168 38 182c14 2 26-6 32-16z" fill="#cfd8e8"/>'),
+    face: eyes(70, 23) + cheeks('#ffb37a') + '<path d="M66 96c0-14 18-18 34-18s34 4 34 18c0 5-16 7-34 7s-34-2-34-7z" fill="#ffa826"/><path d="M70 101c8 14 18 17 30 17s22-3 30-17c-16 4-44 4-60 0z" fill="#e07f12"/><circle cx="92" cy="87" r="2.6" fill="#b8630a"/><circle cx="108" cy="87" r="2.6" fill="#b8630a"/>' },
+  rooster: { n: '닭', say: '꼬끼오', c: '#fff8ea', d: '#ecd3b4', b: '#fff',
+    back: '<path d="M70 44C62 24 70 12 80 18c0-18 16-22 22-6 10-12 24-4 20 10 12 0 14 14 4 24z" fill="#e23b2e"/>' + mirror('<path d="M64 146C38 142 30 168 36 184c14 2 28-6 34-18z" fill="#c9783a"/>'),
+    face: eyes(72, 23) + cheeks('#ffa07a') + '<path d="M90 106c-6 14-2 24 4 24s8-10 6-22c-2 12 0 22 6 22s10-10 4-24z" fill="#e23b2e"/><path d="M82 90q18-16 36 0q-18 10-36 0z" fill="#ffbe2e"/><path d="M86 93q14 16 28 0q-14 5-28 0z" fill="#e08a12"/>' },
+  lion: { n: '사자', say: '어흥', c: '#f9bf55', d: '#dd9730', b: '#ffe3ad',
+    back: '<g fill="#a9581c">' + ring(13, 58, 23, 76) + '</g><g fill="#c97428">' + ring(13, 50, 20, 76, .24) + '</g>' + mirror('<circle cx="58" cy="40" r="14" fill="#f9bf55"/><circle cx="58" cy="41" r="7" fill="#c97428"/>'),
+    face: '<ellipse cx="100" cy="99" rx="25" ry="18" fill="#fff0cf"/>' + eyes(74) + '<path d="M90 86h20l-10 11z" fill="#7a3b1a"/>' + smile(101) },
+  tiger: { n: '호랑이', say: '어흥', c: '#fb9f42', d: '#df7c25', b: '#fff1d8',
+    back: mirror('<circle cx="60" cy="42" r="18" fill="#df7c25"/><circle cx="60" cy="42" r="9" fill="#ffe3c2"/>'),
+    face: mirror('<path d="M46 74l20 5-19 5zM47 92l20 1-15 7zM76 34l7 17 3-19z" fill="#3b2418"/><ellipse cx="80" cy="101" rx="22" ry="17" fill="#fff4e2"/>') + '<path d="M95 31h10l-3 24h-4z" fill="#3b2418"/>' + eyes(74) + '<path d="M91 88h18l-9 9z" fill="#e8615a"/>' + smile(100) },
+  monkey: { n: '원숭이', say: '우끼끼', c: '#94603c', d: '#734527', b: '#f0cda0',
+    back: mirror('<circle cx="42" cy="80" r="21" fill="#734527"/><circle cx="43" cy="80" r="12" fill="#f0cda0"/>') + '<path d="M90 36c-4-14 2-20 8-20 0 6 4 8 10 6-2 6-4 10-6 14z" fill="#734527"/>',
+    face: '<path d="M100 58c-10-12-40-8-38 18 1 10 6 12 4 20 0 18 16 26 34 26s34-8 34-26c-2-8 3-10 4-20 2-26-28-30-38-18z" fill="#f0cda0"/>' + eyes(78, 19) + '<path d="M95 91h2M103 91h2" stroke="#734527" stroke-width="4" stroke-linecap="round"/><path d="M80 101q20 18 40 0" fill="none" stroke="#734527" stroke-width="4.500" stroke-linecap="round"/>' },
+  owl: { n: '부엉이', say: '부엉부엉', c: '#ab8157', d: '#835c3b', b: '#ecd3ac',
+    back: mirror('<path d="M52 58L46 16l36 20z" fill="#835c3b"/><path d="M62 140C40 146 36 180 44 200c14-6 24-24 26-44z" fill="#6d4a2e"/>'),
+    face: '<path d="M54 48q30-6 46 14q16-20 46-14q-30-18-46-4q-16-14-46 4z" fill="#6d4a2e"/><g class="eyes">' + mirror('<circle cx="77" cy="76" r="24" fill="#fff3dc"/><circle cx="79" cy="76" r="14" fill="#ffc02e"/><circle cx="80" cy="76" r="9" fill="' + INK + '"/><circle cx="83" cy="72" r="3" fill="#fff"/>') + '</g><path d="M91 90h18l-9 19z" fill="#f2992e"/>' },
+  wolf: { n: '늑대', say: '아우', c: '#a3aec0', d: '#7c889f', b: '#eef1f6',
+    back: mirror('<path d="M50 60L46 12q2-6 8-2L88 40z" fill="#7c889f"/><path d="M57 48L55 24L74 42z" fill="#eab9b4"/>'),
+    face: mirror('<path d="M47 88c10-14 30-12 42 2 6 8 8 22 11 36-26 2-48-14-53-38z" fill="#f4f6fa"/>') + eyes(74) + '<ellipse cx="100" cy="93" rx="10" ry="7" fill="' + INK + '"/>' + smile(104) },
+  penguin: { n: '펭귄', say: '꽉꽉', c: '#3a4868', d: '#28334d', b: '#ffffff',
+    back: mirror('<path d="M62 138C36 146 28 178 36 204c14-4 26-22 32-44z" fill="#28334d"/>'),
+    face: '<path d="M100 60c-8-14-40-10-40 16 0 28 20 46 40 46s40-18 40-46c0-26-32-30-40-16z" fill="#fff"/>' + eyes(76, 19) + cheeks() + '<path d="M84 90q16-12 32 0q-16 14-32 0z" fill="#ffa12b"/><path d="M86 91q14 4 28 0" fill="none" stroke="#c96f0c" stroke-width="3"/>' }
 };
+const ZONES = { farm: ['cat', 'dog', 'rabbit', 'chick', 'pig', 'cow', 'sheep', 'duck', 'rooster'], wild: ['bear', 'elephant', 'frog', 'lion', 'tiger', 'monkey', 'owl', 'wolf', 'penguin'] };
 const animalSvg = a => `${a.back}
-  <ellipse cx="100" cy="182" rx="46" ry="66" fill="${a.d}"/><ellipse cx="96" cy="184" rx="28" ry="52" fill="${a.b}"/>
+  <ellipse cx="100" cy="182" rx="46" ry="66" fill="${a.bd || a.d}"/><ellipse cx="96" cy="184" rx="28" ry="52" fill="${a.b}"/>
   <ellipse cx="100" cy="80" rx="55" ry="48" fill="${a.d}"/><ellipse cx="92" cy="72" rx="56" ry="48" fill="${a.c}" clip-path="url(#headClip)"/>${a.face}`;
 
-const COVERS = [
+const COVERS = { farm: [
   '<path d="M16 222C-6 204 0 172 22 170c-4-28 24-46 44-32 10-22 48-24 60-2 24-12 50 6 46 32 24 4 30 36 10 54z" fill="#3f9a3c"/><path d="M22 170c-4-28 24-46 44-32 10-22 48-24 60-2 20-10 40 0 45 18-22-10-40-4-46 12-16-16-44-12-52 8-14-12-36-14-51-4z" fill="#66bd4f"/><g fill="#ff6f5e"><circle cx="38" cy="196" r="7"/><circle cx="164" cy="190" r="7"/><circle cx="150" cy="154" r="6"/></g>',
   '<path d="M14 138h172l-16 78q-2 8-10 8H40q-8 0-10-8z" fill="#c98842"/><path d="M150 138h36l-16 78q-2 8-10 8h-24z" fill="#a96b2d"/><path d="M22 164h156M27 190h146" stroke="#e5ad68" stroke-width="7"/><path d="M52 142l8 80M84 142l4 80M116 142l-4 80M148 142l-8 80" stroke="#99602a" stroke-width="5"/><rect x="6" y="126" width="188" height="22" rx="11" fill="#e0a45c"/>',
   '<rect x="16" y="140" width="168" height="84" rx="8" fill="#ea5545"/><path d="M146 140h30q8 0 8 8v68q0 8-8 8h-30z" fill="#c93f33"/><rect x="86" y="140" width="28" height="84" fill="#ffd652"/><rect x="8" y="124" width="184" height="26" rx="8" fill="#ff7a62"/><rect x="86" y="124" width="28" height="26" fill="#ffe486"/>'
-];
+], wild: [
+  '<path d="M12 222C-2 190 6 150 34 146c20-20 44-22 66-14 24-10 52-4 66 14 28 6 36 44 22 76z" fill="#6f8f2c"/><path d="M14 222C4 190 0 160 6 138c12 14 18 30 22 46 0-26 6-46 18-62 6 20 8 38 8 56 4-26 14-46 28-58 4 20 2 40 0 58 8-24 20-42 36-52 4 18 0 36-4 54 10-20 22-34 36-42 2 18-4 36-10 52 10-14 22-24 38-30-2 24-8 44-10 62z" fill="#a3bd45"/>',
+  '<path d="M8 222C-2 184 16 136 60 130c26-18 66-16 88 2 42 6 56 52 44 90z" fill="#8d95a3"/><path d="M148 132c42 6 56 52 44 90h-50c22-26 24-62 6-90z" fill="#707888"/><path d="M34 160c8-12 20-18 34-18M86 134c12-4 24-4 34 0" fill="none" stroke="#b9c0cb" stroke-width="9" stroke-linecap="round"/><path d="M60 186l16 10 4 18M118 172l-10 14" fill="none" stroke="#707888" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+  '<path d="M30 126h134v96H30C-4 222-4 126 30 126z" fill="#9a6238"/><path d="M4 190c2 18 12 32 26 32h134v-32z" fill="#7b4b29"/><path d="M34 150h70M22 172h50M96 180h44M40 204h64" stroke="#6a3f21" stroke-width="5" stroke-linecap="round"/><ellipse cx="166" cy="174" rx="28" ry="48" fill="#e2b57c"/><ellipse cx="166" cy="174" rx="18" ry="32" fill="none" stroke="#b9854c" stroke-width="5"/><ellipse cx="166" cy="174" rx="7" ry="14" fill="#b9854c"/><path d="M30 126h62c-4 14-14 8-20 14-8 8-16-2-24 4-10 6-26 0-32-8 4-6 8-10 14-10z" fill="#7da33c"/>'
+] };
 
 /* ---------- 소리: 동물 울음은 녹음, 나머지와 녹음이 없는 동물은 합성 ---------- */
 let ac = null, out = null, noiseBuf = null, bus = null, primed = false;
@@ -305,12 +358,21 @@ const CALLS = {
   pig: () => [0, .25].forEach(a => { tone(a, .2, [150, 230, 130], { type: 'sawtooth', bp: 520, q: 1.5, g: 1, vib: [34, 40] }); tone(a, .18, 0, { noise: true, bp: 650, g: .35 }); }),
   cow: () => tone(0, 1.15, [150, 205, 200, 140], { type: 'sawtooth', bp: 430, q: 1, g: 1 }),
   frog: () => [0, .32].forEach(a => { tone(a, .1, [260, 330], { type: 'square', bp: 800, g: .6, vib: [45, 70] }); tone(a + .11, .14, [380, 250], { type: 'square', bp: 700, g: .6, vib: [45, 70] }); }),
+  sheep: () => tone(0, .8, [420, 450, 400], { type: 'sawtooth', bp: 1000, q: 1, g: .7, vib: [9, 35] }),
+  duck: () => [0, .24].forEach(a => tone(a, .17, [420, 480, 300], { type: 'sawtooth', bp: 1200, q: 2, g: 1 })),
+  rooster: () => [[0, .14, 600, 700], [.18, .14, 700, 800], [.36, .7, 900, 640]].forEach(([a, d, f, h]) => tone(a, d, [f, h], { type: 'sawtooth', bp: 1700, q: 1, g: .6 })),
+  lion: () => tone(0, 1.1, [120, 170, 90], { type: 'sawtooth', bp: 420, q: .8, g: 1, vib: [26, 18] }),
+  tiger: () => tone(0, .9, [150, 230, 110], { type: 'sawtooth', bp: 560, q: .8, g: 1, vib: [30, 26] }),
+  monkey: () => [0, .16, .32, .5].forEach((a, i) => tone(a, .13, [500 + i * 60, 900 + i * 80], { type: 'triangle', g: .5 })),
+  owl: () => [[0, .3], [.42, .5]].forEach(([a, d]) => tone(a, d, [350, 390, 340], { g: .7 })),
+  wolf: () => tone(0, 1.4, [300, 560, 540, 380], { type: 'triangle', g: .55, vib: [5, 8] }),
+  penguin: () => [0, .3].forEach(a => tone(a, .24, [300, 380, 280], { type: 'sawtooth', bp: 900, q: 1.5, g: .9, vib: [38, 50] })),
   bear: () => tone(0, .7, [140, 190, 105], { type: 'sawtooth', bp: 380, q: .8, g: .9, vib: [22, 16] }),
   elephant: () => { tone(0, .2, [330, 520], { type: 'sawtooth', bp: 1100, q: 1, g: .5 }); tone(.18, .65, [520, 720, 610], { type: 'sawtooth', bp: 1300, q: 1, g: .55, vib: [17, 24] }); }
 };
 /* 실제 울음소리. 못 받으면 위의 합성음이 대신한다 */
 const real = {};
-for (const k of ['cat', 'dog', 'chick', 'pig', 'cow', 'bear', 'elephant'])
+for (const k of ['cat', 'dog', 'chick', 'pig', 'cow', 'sheep', 'duck', 'rooster', 'bear', 'elephant', 'lion', 'tiger', 'monkey', 'owl', 'wolf', 'penguin'])
   fetch(`sounds/${k}.wav`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => {
     const v = new DataView(b);
     if (v.getUint32(0) === 0x52494646 && v.getUint32(36) === 0x64617461) real[k] = { rate: v.getUint32(24, true), pcm: new Int16Array(b, 44) };
@@ -362,7 +424,7 @@ function playClip(key) {
 }
 function tell(key) {
   const a = ANIMALS[key], wait = callMs(key) + 150;
-  if (!clips[key]) { say(`${a.n}${a.n === '곰' ? '이다' : '다'}! ${a.say}!`, wait); return; }
+  if (!clips[key]) { say(`${a.n}${(a.n.charCodeAt(a.n.length - 1) - 44032) % 28 ? '이다' : '다'}! ${a.say}!`, wait); return; }
   clearTimeout(sayTimer);
   if (opt.voice && opt.sound) sayTimer = setTimeout(() => { hush(); playClip(key); }, wait);
 }
@@ -420,7 +482,8 @@ function plant(x, y) {
 
 /* ---------- 까꿍 ---------- */
 const spots = [0, 1, 2].map(i => ({ el: $('s' + i), i, key: '', open: false }));
-let deck = [], scene = 0, turning = false, lastFound = 0;
+const deck = { farm: [], wild: [] };
+let round = 0, zone = 'farm', turning = false, lastFound = 0;
 
 function hide(s, key) {
   const a = ANIMALS[key], w = a.n.length * 28 + 26;
@@ -429,12 +492,17 @@ function hide(s, key) {
   s.el.innerHTML = `<svg viewBox="0 -30 200 265" aria-hidden="true">
     <ellipse cx="100" cy="222" rx="98" ry="12" fill="#17342a" opacity=".22"/>
     <g clip-path="url(#holeClip)"><g class="pop"><g class="hop">${animalSvg(a)}</g></g></g>
-    <g class="cover">${COVERS[s.i]}</g>
+    <g class="cover">${COVERS[zone][s.i]}</g>
     <g class="tag"><rect x="${100 - w / 2}" y="170" width="${w}" height="42" rx="21" fill="#fff6dc"/><text x="100" y="201" text-anchor="middle" font-size="30" fill="#4a2c1d">${a.n}</text></g></svg>`;
 }
+function look() {
+  zone = opt.zone === 'farm' || opt.zone === 'wild' ? opt.zone : round % 2 ? 'wild' : 'farm';
+  stage.dataset.scene = round % 3;
+  stage.dataset.look = zone[0] + round % 3;
+}
 function deal() {
-  if (deck.length < 3) deck = shuffle(Object.keys(ANIMALS));
-  spots.forEach(s => hide(s, deck.pop()));
+  if (deck[zone].length < 3) deck[zone] = shuffle([...ZONES[zone]]);
+  spots.forEach(s => hide(s, deck[zone].pop()));
 }
 function hop(s) {
   if (!calm.matches) s.el.querySelector('.hop').animate(
@@ -463,8 +531,9 @@ function party() {
     stage.classList.remove('party');
     spots.forEach(s => { s.open = false; s.el.classList.remove('open'); });
     clearTimeout(sayTimer);
-    scene = (scene + 1) % 3;
-    stage.dataset.scene = scene;
+    round = (round + 1) % 6;
+    garden.replaceChildren();
+    look();
     setTimeout(() => { deal(); turning = false; lastFound = performance.now(); }, 700);
   }, 8000);
 }
@@ -552,6 +621,7 @@ document.addEventListener('visibilitychange', () => {
 /* ---------- 어른용 설정 ---------- */
 let idle = 0;
 const paint = () => {
+  $('bZone').lastElementChild.textContent = { farm: '농장만', wild: '야생만' }[opt.zone] || '번갈아';
   $('bSound').lastElementChild.textContent = opt.sound ? '켜짐' : '꺼짐';
   $('bVoice').lastElementChild.textContent = opt.voice ? '켜짐' : '꺼짐';
   $('bFull').lastElementChild.textContent = document.fullscreenElement ? '켜짐' : '꺼짐';
@@ -567,6 +637,10 @@ $('bSound').onclick = () => {
   opt.sound = !opt.sound; save();
   if (opt.sound) { wake(); note(0); }
   else { hush(); if (ac) ac.suspend().catch(() => {}); }
+};
+$('bZone').onclick = () => {
+  opt.zone = { farm: 'wild', wild: 'both' }[opt.zone] || 'farm'; save();
+  if (!turning) { garden.replaceChildren(); look(); deal(); }
 };
 $('bVoice').onclick = () => { opt.voice = !opt.voice; save(); if (opt.voice) say('안녕!', 0); else hush(); };
 $('bFull').onclick = () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); p && p.catch(() => {}); } catch {} };
@@ -702,16 +776,11 @@ loadClips();
 
 /* ---------- 시작 ---------- */
 $('stars').innerHTML = Array.from({ length: 34 }, (_, i) => `<path d="M${(i * 61.8 + 5) % 100} ${(i * i * 7.3 + 3) % 52}h.01" stroke="#fff3c4" stroke-width="${4 + i % 3 * 2}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('');
-const start = d => {
-  const t = document.documentElement.dataset.theme, dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
-  scene = Number.isInteger(d && d.scene) ? d.scene % 3 : dark ? 2 : 0;
-  stage.dataset.scene = scene;
-  lastFound = performance.now();
-  deal();
-};
-const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => ({ scene }));
-if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+const theme = document.documentElement.dataset.theme;
+round = (theme ? theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches) ? 2 : 0;
+lastFound = performance.now();
+look();
+deal();
 }
 </script>
 </body>
