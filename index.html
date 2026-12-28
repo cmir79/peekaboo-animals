@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>까꿍 동물 친구들</title>
-<meta name="claude:search" content="두 돌 무렵 아기가 손가락 하나로 노는 까꿍 놀이 웹게임. 덤불, 바구니, 선물 상자를 누르면 숨어 있던 동물이 울음소리와 함께 튀어나오고, 셋을 다 찾으면 풍선이 떠오른다. 들판 그림이 낮, 노을, 밤으로 바뀐다. Toddler peekaboo tap game with farm animals and balloons.">
+<meta name="claude:search" content="두 돌 무렵 아기가 손가락 하나로 노는 까꿍 놀이 웹게임. 덤불, 바구니, 선물 상자를 누르면 숨어 있던 동물이 울음소리와 함께 튀어나오고, 셋을 다 찾으면 풍선이 떠오른다. 어른용 설정에서 가족 목소리를 녹음해 동물 이름을 들려줄 수도 있다. 들판 그림이 낮, 노을, 밤으로 바뀐다. Toddler peekaboo tap game with farm animals and balloons.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
@@ -72,6 +72,20 @@ body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Goth
 #card button:focus-visible{outline:4px solid #2c7fb8;outline-offset:2px}
 #card #back{background:#c93f2d;color:#fff;justify-content:center}
 @media(max-height:430px){#panel{padding:8px}#card{padding:14px 18px;gap:7px}#card button{min-height:46px}}
+#rec{width:min(380px,100%);background:var(--cream);border-radius:28px;padding:20px;display:grid;gap:12px}
+#card[hidden],#rec[hidden]{display:none}
+#rec h2{font-size:26px;font-weight:400;line-height:1.1;margin:0}
+#rec p{margin:0;font-size:16px}
+#rec #msg{min-height:1.4em;color:#a32c1c;position:sticky;top:-16px;padding-block:6px;background:var(--cream);z-index:1}
+#list{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) repeat(3,46px);gap:6px;align-items:center;border-radius:16px;padding:4px 6px;background:#ffefc4}
+.row svg{display:block;width:44px;height:44px}
+.row.now{background:#ffc9bd}
+#rec button{font:inherit;color:inherit;border:0;border-radius:14px;background:#ffd986;min-height:46px;padding:0;cursor:pointer;display:grid;place-items:center}
+#rec button svg{width:24px;height:24px}
+#rec button:disabled{opacity:.3;cursor:default}
+#rec button:focus-visible{outline:4px solid #2c7fb8;outline-offset:2px}
+#rec #done{background:#c93f2d;color:#fff;min-height:52px}
 @media(prefers-reduced-motion:reduce){
   .cloud,.eyes,.party .hop{animation:none}
   .pop,.open .pop{transition:transform .2s ease-out}
@@ -118,8 +132,16 @@ body{position:fixed;inset:0;font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Goth
     <p>이 창은 가만히 두면 저절로 닫혀요.</p>
     <button id="bSound" type="button"><span>소리</span><span></span></button>
     <button id="bVoice" type="button"><span>동물 이름 말해 주기</span><span></span></button>
+    <button id="bRec" type="button" hidden><span>엄마·아빠 목소리 녹음</span><span id="recN"></span></button>
     <button id="bFull" type="button"><span>전체 화면</span><span></span></button>
     <button id="back" type="button">놀이로 돌아가기</button>
+  </div>
+  <div id="rec" hidden>
+    <h2>목소리 녹음</h2>
+    <p>빨간 동그라미를 누르고 "토끼다! 깡충깡충!"처럼 말한 뒤 다시 누르세요. 녹음은 이 기기에만 저장돼요.</p>
+    <p id="msg" role="status"></p>
+    <div id="list"></div>
+    <button id="done" type="button">다 했어요</button>
   </div>
 </div>
 
@@ -183,7 +205,7 @@ const COVERS = [
   '<rect x="16" y="140" width="168" height="84" rx="8" fill="#ea5545"/><path d="M146 140h30q8 0 8 8v68q0 8-8 8h-30z" fill="#c93f33"/><rect x="86" y="140" width="28" height="84" fill="#ffd652"/><rect x="8" y="124" width="184" height="26" rx="8" fill="#ff7a62"/><rect x="86" y="124" width="28" height="26" fill="#ffe486"/>'
 ];
 
-/* ---------- 소리: 모두 합성 ---------- */
+/* ---------- 소리: 동물 울음은 녹음, 나머지와 녹음이 없는 동물은 합성 ---------- */
 let ac = null, out = null, noiseBuf = null, live = 0, primed = false;
 const opt = { sound: true, voice: true };
 try { Object.assign(opt, JSON.parse(localStorage.getItem('peek-opt') || '{}')); } catch {}
@@ -251,6 +273,35 @@ const CALLS = {
   bear: () => tone(0, .7, [140, 190, 105], { type: 'sawtooth', bp: 380, q: .8, g: .9, vib: [22, 16] }),
   elephant: () => { tone(0, .2, [330, 520], { type: 'sawtooth', bp: 1100, q: 1, g: .5 }); tone(.18, .65, [520, 720, 610], { type: 'sawtooth', bp: 1300, q: 1, g: .55, vib: [17, 24] }); }
 };
+/* 실제 울음소리. 못 받으면 위의 합성음이 대신한다 */
+const real = {}, calling = {};
+for (const k of ['cat', 'dog', 'chick', 'pig', 'cow', 'bear', 'elephant'])
+  fetch(`sounds/${k}.wav`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => {
+    const v = new DataView(b);
+    if (v.getUint32(0) === 0x52494646 && v.getUint32(36) === 0x64617461) real[k] = { rate: v.getUint32(24, true), pcm: new Int16Array(b, 44) };
+  }).catch(() => {});
+function playPcm(c, gain, end) {
+  if (!ac || !opt.sound) return null;
+  try {
+    if (!c.buf || c.on !== ac) {
+      c.buf = ac.createBuffer(1, c.pcm.length, c.rate); c.on = ac;
+      const d = c.buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = c.pcm[i] / 32768;
+    }
+    const src = ac.createBufferSource(), amp = ac.createGain();
+    src.buffer = c.buf; amp.gain.value = gain;
+    src.connect(amp); amp.connect(out);
+    src.onended = () => { amp.disconnect(); if (end) end(src); };
+    src.start();
+    return src;
+  } catch { return null; }
+}
+const callMs = k => real[k] ? real[k].pcm.length / real[k].rate * 1000 : 750;
+function call(k) {
+  if (!real[k]) { CALLS[k](); return; }
+  if (calling[k]) { try { calling[k].stop(); } catch {} }
+  calling[k] = playPcm(real[k], 1.3);
+}
 const NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319];
 const note = x => tone(0, .38, [NOTES[Math.min(7, Math.max(0, Math.floor(x / innerWidth * 8)))]], { type: 'triangle', g: .3 });
 
@@ -260,6 +311,22 @@ const rank = v => /natural|neural|online/i.test(v.name) ? 5 : /premium|enhanced|
   /eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|에디|플로|할머니|할아버지|리드|로코|샌디|셸리/i.test(v.name) ? 0 : 1;
 const loadVoices = () => { try { voices = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)).sort((a, b) => rank(b) - rank(a)); } catch {} };
 if ('speechSynthesis' in window) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch {} }
+const clips = {};   /* 가족이 녹음한 말: 동물 → { rate, pcm } */
+let clipSrc = null;
+function hush() {
+  clearTimeout(sayTimer);
+  try { speechSynthesis.cancel(); } catch {}
+  if (clipSrc) { try { clipSrc.stop(); } catch {} clipSrc = null; }
+}
+function playClip(key) {
+  if (clips[key]) clipSrc = playPcm(clips[key], 1.7, src => { if (clipSrc === src) clipSrc = null; });
+}
+function tell(key) {
+  const a = ANIMALS[key], wait = callMs(key) + 150;
+  if (!clips[key]) { say(`${a.n}${a.n === '곰' ? '이다' : '다'}! ${a.say}!`, wait); return; }
+  clearTimeout(sayTimer);
+  if (opt.voice && opt.sound) sayTimer = setTimeout(() => { hush(); playClip(key); }, wait);
+}
 function say(text, wait) {
   clearTimeout(sayTimer);
   if (!opt.voice || !opt.sound || !('speechSynthesis' in window)) return;
@@ -267,7 +334,7 @@ function say(text, wait) {
     if (!voices.length) loadVoices();
     if (!voices.length) return;
     try {
-      speechSynthesis.cancel();
+      hush();
       const u = new SpeechSynthesisUtterance(text);
       u.voice = voices[0]; u.lang = 'ko-KR'; u.rate = .9; u.pitch = 1.05; u.volume = .9;
       speechSynthesis.speak(u);
@@ -340,14 +407,13 @@ function wiggle(s) {
   s.el.querySelector('.pop').animate([{ transform: 'translateY(84px)' }, { transform: 'translateY(58px)' }, { transform: 'translateY(84px)' }], { duration: 900, easing: 'ease-in-out' });
 }
 function meet(s) {
-  const a = ANIMALS[s.key];
-  if (s.open) { hop(s); CALLS[s.key](); say(`${a.n}${a.n === '곰' ? '이다' : '다'}! ${a.say}!`, 900); return; }
+  if (s.open) { hop(s); call(s.key); tell(s.key); return; }
   if (turning) return;
   s.open = true; lastFound = performance.now();
   /* 꼼지락거리는 중이면 멈춰야 바로 튀어나온다 */
   s.el.querySelectorAll('.pop,.cover').forEach(n => n.getAnimations().forEach(a => a.cancel()));
   s.el.classList.add('open');
-  CALLS[s.key](); say(`${a.n}${a.n === '곰' ? '이다' : '다'}! ${a.say}!`, 900);
+  call(s.key); tell(s.key);
   if (spots.every(o => o.open)) { turning = true; setTimeout(party, 1500); }
 }
 function party() {
@@ -440,8 +506,7 @@ setInterval(() => {
 
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) return;
-  clearTimeout(sayTimer); fingers.clear(); letGo();
-  try { speechSynthesis.cancel(); } catch {}
+  hush(); fingers.clear(); letGo(); endRec();
   if (ac) ac.suspend().catch(() => {});
 });
 
@@ -451,23 +516,150 @@ const paint = () => {
   $('bSound').lastElementChild.textContent = opt.sound ? '켜짐' : '꺼짐';
   $('bVoice').lastElementChild.textContent = opt.voice ? '켜짐' : '꺼짐';
   $('bFull').lastElementChild.textContent = document.fullscreenElement ? '켜짐' : '꺼짐';
-  $('bFull').hidden = !document.fullscreenEnabled;
+  $('recN').textContent = `${Object.keys(clips).length} / ${Object.keys(ANIMALS).length}`;
   $('bFull').style.display = document.fullscreenEnabled ? '' : 'none';
 };
-const stay = () => { clearTimeout(idle); idle = setTimeout(closePanel, 10000); };
-function openPanel() { fingers.clear(); paint(); panel.classList.add('on'); stay(); }
-function closePanel() { clearTimeout(idle); panel.classList.remove('on'); }
+const stay = () => { clearTimeout(idle); idle = setTimeout(() => take ? stay() : closePanel(), $('rec').hidden ? 10000 : 90000); };
+function openPanel() { fingers.clear(); hush(); $('card').hidden = false; $('rec').hidden = true; paint(); panel.classList.add('on'); stay(); }
+function closePanel() { clearTimeout(idle); panel.classList.remove('on'); endRec(); }
 const save = () => { try { localStorage.setItem('peek-opt', JSON.stringify(opt)); } catch {} paint(); };
 panel.addEventListener('pointerdown', e => { if (e.target !== panel) stay(); });
 $('bSound').onclick = () => {
   opt.sound = !opt.sound; save();
   if (opt.sound) { wake(); note(0); }
-  else { clearTimeout(sayTimer); try { speechSynthesis.cancel(); } catch {} if (ac) ac.suspend().catch(() => {}); }
+  else { hush(); if (ac) ac.suspend().catch(() => {}); }
 };
-$('bVoice').onclick = () => { opt.voice = !opt.voice; save(); if (opt.voice) say('안녕!', 0); else { clearTimeout(sayTimer); try { speechSynthesis.cancel(); } catch {} } };
+$('bVoice').onclick = () => { opt.voice = !opt.voice; save(); if (opt.voice) say('안녕!', 0); else hush(); };
 $('bFull').onclick = () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); p && p.catch(() => {}); } catch {} };
 document.addEventListener('fullscreenchange', paint);
 $('back').onclick = closePanel;
+
+/* ---------- 목소리 녹음: 이 기기의 IndexedDB 에만 둔다 ---------- */
+const store = (mode, run) => new Promise((ok, no) => {
+  const q = indexedDB.open('peek-voice', 1);
+  q.onupgradeneeded = () => q.result.createObjectStore('clips');
+  q.onerror = () => no(q.error);
+  q.onsuccess = () => {
+    const db = q.result, t = db.transaction('clips', mode);
+    run(t.objectStore('clips'));
+    t.oncomplete = () => { db.close(); ok(); };
+    t.onerror = t.onabort = () => { db.close(); no(t.error); };
+  };
+});
+const loadClips = async () => {
+  try {
+    await store('readonly', o => { o.openCursor().onsuccess = e => { const c = e.target.result; if (c) { if (ANIMALS[c.key] && !clips[c.key]) clips[c.key] = c.value; c.continue(); } }; });
+  } catch {}
+};
+let mic = null, take = null, visit = 0;   /* take: 지금 녹음 중인 것, visit: 녹음 화면을 드나든 횟수 */
+const session = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch {} };
+const tellMsg = t => { $('msg').textContent = t; };
+const ICON = {
+  rec: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#d8341f"/></svg>',
+  stop: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="#d8341f"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M6 3.500l15 8.500-15 8.500z" fill="#4a2c1d"/></svg>',
+  del: '<svg viewBox="0 0 24 24" fill="none" stroke="#4a2c1d" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'
+};
+$('list').innerHTML = Object.entries(ANIMALS).map(([k, a]) => `<div class="row" id="r-${k}">
+  <svg viewBox="22 -8 156 146" aria-hidden="true">${a.back}<ellipse cx="100" cy="80" rx="55" ry="48" fill="${a.d}"/><ellipse cx="92" cy="72" rx="56" ry="48" fill="${a.c}" clip-path="url(#headClip)"/>${a.face}</svg>
+  <span>${a.n}</span><button type="button" data-do="rec" data-k="${k}"></button><button type="button" data-do="play" data-k="${k}" aria-label="${a.n} 녹음 듣기">${ICON.play}</button><button type="button" data-do="del" data-k="${k}" aria-label="${a.n} 녹음 지우기">${ICON.del}</button></div>`).join('');
+function rows() {
+  for (const [k, a] of Object.entries(ANIMALS)) {
+    const r = $('r-' + k), [b, play, del] = r.querySelectorAll('button'), on = !!take && take.key === k;
+    r.classList.toggle('now', on);
+    b.innerHTML = on ? ICON.stop : ICON.rec;
+    b.setAttribute('aria-label', on ? '녹음 끝내기' : a.n + ' 녹음하기');
+    b.disabled = !!take && !on;
+    play.disabled = del.disabled = !!take || !clips[k];
+  }
+}
+/* 앞뒤 빈 곳을 잘라 내고 크기를 고르게 맞춘다. 거의 안 들리면 null */
+function tidy(buf) {
+  const d = buf.getChannelData(0), rate = buf.sampleRate;
+  let peak = 0;
+  for (const v of d) peak = Math.max(peak, Math.abs(v));
+  if (peak < .01) return null;
+  const min = Math.max(peak * .08, .006), pad = Math.round(rate * .1);
+  let a = 0, b = d.length - 1;
+  while (Math.abs(d[a]) < min) a++;
+  while (Math.abs(d[b]) < min) b--;
+  a = Math.max(0, a - pad); b = Math.min(d.length, b + pad);
+  const pcm = new Int16Array(b - a), up = Math.min(12, .9 / peak) * 32767;
+  for (let i = 0; i < pcm.length; i++) pcm[i] = d[a + i] * up;
+  return { rate, pcm };
+}
+async function startRec(key) {
+  const v = visit, my = take = { key, mr: null, timer: 0, t0: Infinity, drop: false, leave: false };
+  hush(); tellMsg('마이크를 켜는 중이에요'); rows();
+  try {
+    if (!mic || mic.getTracks().some(t => t.readyState !== 'live')) {
+      session('play-and-record');
+      const m = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (v !== visit || take !== my) { m.getTracks().forEach(t => t.stop()); return; }
+      mic = m;
+    }
+    const mr = my.mr = new MediaRecorder(mic), parts = [];
+    mr.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+    mr.onstart = () => { if (take === my) tellMsg(`${ANIMALS[key].n}: 지금 말하세요!`); };
+    mr.onstop = async () => {
+      clearTimeout(my.timer);
+      if (my.drop) return;
+      tellMsg('다듬는 중이에요');
+      let c = null;
+      try {
+        const bytes = await new Blob(parts, { type: mr.mimeType }).arrayBuffer();
+        const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        c = tidy(await new Promise((ok, no) => { const r = new Off(1, 1, 44100).decodeAudioData(bytes, ok, no); if (r && r.catch) r.catch(no); }));
+      } catch {}
+      if (my.drop) return;
+      if (take === my) take = null;
+      if (!c) { tellMsg('소리가 잘 안 들렸어요. 다시 해 볼까요?'); rows(); return; }
+      clips[key] = c; tellMsg('녹음했어요!'); rows();
+      if (my.leave) leaveRec(); else if (!document.hidden) { wake(); playClip(key); }
+      try {
+        await store('readwrite', o => o.put({ rate: c.rate, pcm: c.pcm }, key));
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      } catch { tellMsg('저장하지 못해서, 게임을 닫으면 이 녹음은 사라져요.'); }
+    };
+    mr.start(); my.t0 = performance.now();
+    my.timer = setTimeout(stopRec, 6000);
+  } catch (e) {
+    if (take !== my) return;
+    take = null; rows();
+    if (!mic) session('playback');
+    tellMsg(e && e.name === 'NotAllowedError' ? '마이크가 막혀 있어요. 브라우저 설정에서 이 사이트의 마이크를 허용해 주세요.' : e && e.name === 'NotFoundError' ? '이 기기에서 마이크를 찾지 못했어요.' : '녹음을 시작하지 못했어요. 다시 눌러 주세요.');
+  }
+}
+function stopRec() { if (take && take.mr && take.mr.state !== 'inactive') take.mr.stop(); }
+/* 녹음 화면을 떠날 때: 하던 녹음은 버리고 마이크를 끈다. 이미 끝내고 다듬는 중인 것은 저장까지 간다 */
+function endRec() {
+  visit++;
+  if (take && !(take.mr && take.mr.state === 'inactive')) { take.drop = true; clearTimeout(take.timer); stopRec(); tellMsg('녹음이 멈췄어요. 다시 눌러 주세요.'); }
+  take = null;
+  if (mic) { mic.getTracks().forEach(t => t.stop()); mic = null; }
+  session('playback');
+  rows();
+}
+$('list').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  const k = b.dataset.k;
+  if (b.dataset.do === 'rec') { if (!take) startRec(k); else if (performance.now() - take.t0 > 500) stopRec(); }
+  if (b.dataset.do === 'play') { hush(); wake(); playClip(k); if (!opt.sound) tellMsg('소리가 꺼져 있어요. 설정에서 켜 주세요.'); }
+  if (b.dataset.do === 'del') {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; tellMsg(`${ANIMALS[k].n} 녹음을 지우려면 한 번 더 누르세요.`); setTimeout(() => { delete b.dataset.sure; }, 4000); return; }
+    delete b.dataset.sure; hush(); const old = clips[k]; delete clips[k]; rows(); tellMsg('지웠어요.');
+    store('readwrite', o => o.delete(k)).catch(() => { if (!clips[k]) clips[k] = old; rows(); tellMsg('지우지 못했어요. 다시 눌러 주세요.'); });
+  }
+};
+/* 다른 페이지 안에 끼워진 화면에서는 마이크를 쓸 수 없어 버튼을 감춘다 */
+$('bRec').hidden = window.self !== window.top || !window.MediaRecorder || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+$('bRec').style.display = $('bRec').hidden ? 'none' : '';
+$('bRec').onclick = () => { $('card').hidden = true; $('rec').hidden = false; panel.scrollTop = 0; tellMsg(''); rows(); stay(); };
+function leaveRec() { endRec(); hush(); $('rec').hidden = true; $('card').hidden = false; paint(); stay(); }
+/* 녹음하던 중에 눌러도 그때까지 한 말은 저장하고 나간다 */
+$('done').onclick = () => { if (take && take.mr) { take.leave = true; stopRec(); } else leaveRec(); };
+loadClips();
 
 /* ---------- 시작 ---------- */
 $('stars').innerHTML = Array.from({ length: 34 }, (_, i) => `<path d="M${(i * 61.8 + 5) % 100} ${(i * i * 7.3 + 3) % 52}h.01" stroke="#fff3c4" stroke-width="${4 + i % 3 * 2}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('');
