@@ -13,7 +13,7 @@
 
 ## 나레이터 목소리
 
-동물 이름을 말하는 `sounds/say-*.wav` 는 사람이 녹음한 것이 아니라 AI 음성 합성 모델 [SNAP Piper Korean](https://huggingface.co/softguy777/snap_piper_korean_22k)(softguy777, Apache 2.0)으로 만든 음성입니다. 모델은 이 저장소에 들어 있지 않습니다.
+동물 이름을 말하는 `sounds/say-*.wav` 는 사람이 녹음한 것이 아니라 AI 음성 합성 모델 [Supertonic 2](https://huggingface.co/Supertone/supertonic-2)(Supertone, OpenRAIL-M)로 만든 음성입니다. 모델은 이 저장소에 들어 있지 않습니다.
 
 ## 울음소리 출처
 
